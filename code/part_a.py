@@ -116,3 +116,11 @@ if __name__ == "__main__":
         for key, value in results.items():
             f.write(f"{key} = {fmt(value)}\n")
     print(open("outputs/part_a_results.txt").read())
+
+    # Extra count for the data dictionary (kept out of the pinned results file):
+    # de-duplicated rows whose is_chain is anything other than exactly Yes or No
+    dedup = drop_exact_duplicates(load_csv("data/restaurants_raw.csv"))
+    not_yes_no = int((~dedup["is_chain"].isin(["Yes", "No"])).sum())
+    with open("outputs/part_a_extra.txt", "w") as f:
+        f.write(f"is_chain_not_yes_no = {fmt(not_yes_no)}\n")
+    print(open("outputs/part_a_extra.txt").read())
