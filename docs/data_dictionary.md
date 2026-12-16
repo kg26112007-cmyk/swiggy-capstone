@@ -1,0 +1,15 @@
+# Data Dictionary: restaurants_raw.csv
+
+One row per restaurant listing. The data is synthetic. Counts come from outputs/part_a_results.txt (counts are taken after dropping duplicates, before any replacement, unless stated).
+
+| table | column | meaning | unit or allowed values | owning team | data-quality risk |
+|---|---|---|---|---|---|
+| restaurants_raw.csv | restaurant_id | Listing number of the restaurant | Whole number, one per listing | Catalog Data Quality Lead | The 45 duplicate rows (duplicate_rows = 45) are exact copies that repeat the same restaurant_id, so counting rows without dropping duplicates would count those restaurants twice. |
+| restaurants_raw.csv | restaurant_name | Name of the restaurant | Free text | Restaurant Onboarding Lead | It is only a label, not a key: in real catalogs different restaurants can share a name, so joins and counts must use restaurant_id. |
+| restaurants_raw.csv | city | City of the listing | After cleaning, one of 12 cities: 8 Tier-1 and 4 Tier-2 | Restaurant Onboarding Lead | The same city is spelled many ways: 24 distinct spellings before cleaning against 12 after (distinct_city_spellings_before = 24, distinct_city_after = 12); also 363 rows belong to Tier-2 cities and are out of scope (tier2_rows_excluded = 363). |
+| restaurants_raw.csv | cuisine | Main cuisine of the restaurant | After cleaning, one of 12 cuisines | Category Manager (Restaurant Catalog) | Inconsistent case, hyphens and spaces: 21 distinct spellings before cleaning against 12 after (distinct_cuisine_spellings_before = 21, distinct_cuisine_after = 12), which would split one cuisine into several groups. |
+| restaurants_raw.csv | price_for_two | Typical price for two people | INR, whole number | Category Manager (Restaurant Catalog) | Prices typed with an extra zero: 13 values above INR 3000 (impossible_price = 13), replaced with the median valid price of INR 370 (median_valid_price = 370.0000). |
+| restaurants_raw.csv | rating | Average customer rating | 0 to 5, one decimal | Restaurant Quality Manager | 109 blank ratings (blank_rating = 109), filled with the mean 4.0911 (mean_rating_observed); and 14 impossible values above 5 (impossible_rating = 14), replaced with the median 4.1000 (median_valid_rating). |
+| restaurants_raw.csv | rating_count | Number of ratings behind the rating | Whole number | Restaurant Quality Manager | A rating can rest on as few as 5 ratings, yet the analysis averages ratings without weighting by rating_count, so a thinly rated restaurant counts as much as a heavily rated one. |
+| restaurants_raw.csv | monthly_orders | Orders received in one month | Whole number of orders, 0 or more | Customer Growth Manager | 13 negative order counts (negative_orders = 13), replaced with the median valid value of 278 (median_valid_orders = 278.0000). |
+| restaurants_raw.csv | is_chain | Whether the restaurant belongs to a chain | Raw values Yes or No in several spellings; after cleaning 1 for chain, 0 for not | Chain Partnerships Manager | 89 de-duplicated rows have a value other than exactly Yes or No (for example yes, Y, no, N), so a direct count of "Yes" would miss chain restaurants. |
