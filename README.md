@@ -2,7 +2,7 @@
 
 Capstone project for Business Analytics with Gen and Agentic AI. The question: which cuisines and price tiers drive orders across the Tier-1 cities, and which three cuisines deserve more catalog investment. The data is synthetic and comes from generate_data.py; nothing here reflects Swiggy's real records.
 
-Status: Parts A and B are complete. Parts C and D will be added to this README as they are finished.
+Status: Parts A, B and C are complete. Part D will be added to this README as it is finished.
 
 ## How to run (always from the repository root)
 
@@ -11,8 +11,9 @@ Status: Parts A and B are complete. Parts C and D will be added to this README a
     python3 code/fingerprint.py
     python3 code/part_a.py
     python3 code/part_b.py
+    python3 code/part_c.py
 
-generate_data.py writes data/restaurants_raw.csv (the data/ folder is not committed). fingerprint.py writes outputs/fingerprint.txt. part_a.py writes outputs/part_a_results.txt and outputs/part_a_extra.txt. part_b.py imports the cleaning steps from part_a.py and writes the Part B tables and outputs/part_b_results.txt.
+generate_data.py writes data/restaurants_raw.csv (the data/ folder is not committed). fingerprint.py writes outputs/fingerprint.txt. part_a.py writes outputs/part_a_results.txt and outputs/part_a_extra.txt. part_b.py imports the cleaning steps from part_a.py and writes the Part B tables and outputs/part_b_results.txt. part_c.py imports the cuisine table from part_b.py and writes outputs/part_c_scores.csv and outputs/part_c_results.txt.
 
 ## Fingerprint
 
@@ -36,6 +37,10 @@ The rules are applied in the order the brief pins, because a different order giv
 
 Part B groups the cleaned Tier-1 table by cuisine, by price tier and by a combined cuisine-and-price cell (one column at a time, as pinned). Cells with fewer than 10 restaurants are dropped because their averages are too unreliable. Two claims are tested with the Welch two-sample test (unequal variances, one-tailed, alpha = 0.05): Premium against Mid-tier restaurants, and Pizza against Mughlai restaurants. The results and the plain-language reading are in outputs/part_b_results.txt and docs/part_b_findings.md.
 
+## Part C: method
+
+Part C scores the 12 cuisines from the full-precision cuisine table. Mean orders, mean rating and restaurant count are each turned into a z-score (value minus the column mean, divided by the column standard deviation) so that the three columns are on the same scale. The score is 0.50 x z_mean_orders + 0.30 x z_mean_rating - 0.20 x z_restaurants; the minus sign is deliberate, because a cuisine that already has many restaurants has less headroom. The top three are the picks. The ranking is then recomputed under three other weight sets (demand, quality, headroom), and a pick is called stable when it stays in the top three under all of them. The results and the recommendation are in outputs/part_c_results.txt and docs/part_c_findings.md.
+
 ## Files
 
 - outputs/fingerprint.txt: the three fingerprint lines
@@ -43,10 +48,13 @@ Part B groups the cleaned Tier-1 table by cuisine, by price tier and by a combin
 - outputs/part_a_extra.txt: is_chain_not_yes_no, the count of de-duplicated rows whose is_chain is not exactly Yes or No (used in the data dictionary)
 - outputs/part_b_cuisine_table.csv, outputs/part_b_tier_table.csv, outputs/part_b_cell_table.csv: the three Part B tables
 - outputs/part_b_results.txt: the 24 Part B keys (table leaders and the two tests)
+- outputs/part_c_scores.csv: z-scores and score for the 12 cuisines, best first
+- outputs/part_c_results.txt: the 11 Part C keys (three picks, three alternative top threes, stability)
 - docs/kpi_tree.md: KPI tree with North Star, influencing metrics, guardrails and owners
 - docs/data_dictionary.md: one row for each of the 9 columns, with data-quality risks and counts
 - docs/part_b_findings.md: answers (a) to (e) for Part B
+- docs/part_c_findings.md: the recommendation, stability of the picks, and caveats
 
 ## AI help
 
-I used an AI assistant (Claude) as a step-by-step guide. It helped draft code/part_a.py, code/fingerprint.py and code/part_b.py, and first drafts of docs/kpi_tree.md, docs/data_dictionary.md and docs/part_b_findings.md. I ran every script on a fresh clone, checked every number against the files in outputs/, and I can explain every line I submitted.
+I used an AI assistant (Claude) as a step-by-step guide. It helped draft code/part_a.py, code/fingerprint.py, code/part_b.py and code/part_c.py, and first drafts of docs/kpi_tree.md, docs/data_dictionary.md, docs/part_b_findings.md and docs/part_c_findings.md. I ran every script on a fresh clone, checked every number against the files in outputs/, and I can explain every line I submitted.
