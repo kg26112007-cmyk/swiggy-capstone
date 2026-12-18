@@ -2,7 +2,7 @@
 
 Capstone project for Business Analytics with Gen and Agentic AI. The question: which cuisines and price tiers drive orders across the Tier-1 cities, and which three cuisines deserve more catalog investment. The data is synthetic and comes from generate_data.py; nothing here reflects Swiggy's real records.
 
-Status: Parts A, B and C are complete. Part D will be added to this README as it is finished.
+Status: all four Parts (A, B, C and D) are complete.
 
 ## How to run (always from the repository root)
 
@@ -13,7 +13,7 @@ Status: Parts A, B and C are complete. Part D will be added to this README as it
     python3 code/part_b.py
     python3 code/part_c.py
 
-generate_data.py writes data/restaurants_raw.csv (the data/ folder is not committed). fingerprint.py writes outputs/fingerprint.txt. part_a.py writes outputs/part_a_results.txt and outputs/part_a_extra.txt. part_b.py imports the cleaning steps from part_a.py and writes the Part B tables and outputs/part_b_results.txt. part_c.py imports the cuisine table from part_b.py and writes outputs/part_c_scores.csv and outputs/part_c_results.txt.
+generate_data.py writes data/restaurants_raw.csv (the data/ folder is not committed). fingerprint.py writes outputs/fingerprint.txt. part_a.py writes outputs/part_a_results.txt and outputs/part_a_extra.txt. part_b.py imports the cleaning steps from part_a.py and writes the Part B tables and outputs/part_b_results.txt. part_c.py imports the cuisine table from part_b.py and writes outputs/part_c_scores.csv and outputs/part_c_results.txt. Part D has no scripts: it is written documents and two recorded chat runs.
 
 ## Fingerprint
 
@@ -41,6 +41,10 @@ Part B groups the cleaned Tier-1 table by cuisine, by price tier and by a combin
 
 Part C scores the 12 cuisines from the full-precision cuisine table. Mean orders, mean rating and restaurant count are each turned into a z-score (value minus the column mean, divided by the column standard deviation) so that the three columns are on the same scale. The score is 0.50 x z_mean_orders + 0.30 x z_mean_rating - 0.20 x z_restaurants; the minus sign is deliberate, because a cuisine that already has many restaurants has less headroom. The top three are the picks. The ranking is then recomputed under three other weight sets (demand, quality, headroom), and a pick is called stable when it stays in the top three under all of them. The results and the recommendation are in outputs/part_c_results.txt and docs/part_c_findings.md.
 
+## Part D: method
+
+Part D wraps the numbers of Parts A to C in an AI-assisted insight assistant. agent/agent_spec.md specifies the assistant (name, description, system instructions, knowledge, tools, autonomy level and guardrails), and agent/grounding_pack.md holds the facts it may use, each copied from a file in outputs/, plus the decision guidelines. I ran two chats with a free-tier assistant: agent/baseline_run.md (no specification, no pack) and agent/run_1.md (specification and pack pasted first), both verbatim. agent/verification_log.md checks nine claims from the guided reply against my own output files, lists the defects found, and compares the two runs. docs/chart_spec.md specifies three charts and one dashboard in words and tables (no images), and docs/executive_memo.md is the memo of at most 300 words for the category lead.
+
 ## Files
 
 - outputs/fingerprint.txt: the three fingerprint lines
@@ -54,7 +58,12 @@ Part C scores the 12 cuisines from the full-precision cuisine table. Mean orders
 - docs/data_dictionary.md: one row for each of the 9 columns, with data-quality risks and counts
 - docs/part_b_findings.md: answers (a) to (e) for Part B
 - docs/part_c_findings.md: the recommendation, stability of the picks, and caveats
+- docs/chart_spec.md: three chart specifications and the dashboard paragraph
+- docs/executive_memo.md: the executive memo
+- agent/agent_spec.md, agent/grounding_pack.md: the assistant specification and its grounding pack
+- agent/baseline_run.md, agent/run_1.md: the two chat runs, verbatim
+- agent/verification_log.md: the check of the guided reply against my outputs
 
 ## AI help
 
-I used an AI assistant (Claude) as a step-by-step guide. It helped draft code/part_a.py, code/fingerprint.py, code/part_b.py and code/part_c.py, and first drafts of docs/kpi_tree.md, docs/data_dictionary.md, docs/part_b_findings.md and docs/part_c_findings.md. I ran every script on a fresh clone, checked every number against the files in outputs/, and I can explain every line I submitted.
+I used an AI assistant (Claude) as a step-by-step guide. It helped draft code/part_a.py, code/fingerprint.py, code/part_b.py and code/part_c.py, and first drafts of the files in docs/ and agent/. I ran every script on a fresh clone, checked every number against the files in outputs/, and I can explain every line I submitted. The two runs in Part D (agent/baseline_run.md and agent/run_1.md) were done with ChatGPT on its free tier.
