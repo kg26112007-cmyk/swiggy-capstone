@@ -25,7 +25,7 @@ None. The assistant can only read the pasted knowledge and write a reply. It can
 
 ## Autonomy level
 
-Co-pilot (course ladder: add the level number and name as written in the lecture slides). The assistant explains and suggests, and a human reads the answer, checks the numbers and makes the decision. This level is right because the decision moves real catalog budget, the data is a single monthly snapshot, and two of the three picks are not stable when the weights change, so a person has to judge them before anyone acts.
+Co-pilot (the level above chatbot on the seven-level ladder). The assistant explains and suggests, and a human reads the answer, checks the numbers and makes the decision. This level is right because the decision moves real catalog budget, the data is a single monthly snapshot, and two of the three picks are not stable when the weights change, so a person has to judge them before anyone acts.
 
 ## Guardrails
 
